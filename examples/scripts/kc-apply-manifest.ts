@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import "dotenv/config";
-import KcAdminClient from "@keycloak/keycloak-admin-client";
+import { KeycloakAdminClient } from "@s3pweb/keycloak-admin-client-cjs";
 import type ClientRepresentation from "@keycloak/keycloak-admin-client/lib/defs/clientRepresentation";
 
 import fs from "node:fs/promises";
@@ -36,7 +36,7 @@ type FineGrainPerms = {
 };
 
 async function findClientId(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   realm: string,
   clientId: string
 ) {
@@ -45,7 +45,7 @@ async function findClientId(
 }
 
 async function upsertClient(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   realm: string,
   c: Manifest["clients"][number]
 ) {
@@ -80,7 +80,7 @@ async function upsertClient(
 }
 
 async function syncClientRoles(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   realm: string,
   clientId: string,
   roles: string[]
@@ -99,7 +99,7 @@ async function syncClientRoles(
 }
 
 async function enableClientPermissions(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   realm: string,
   clientId: string
 ) {
@@ -120,7 +120,7 @@ function joinUrl(base: string, ...parts: string[]) {
 }
 
 async function adminGET<T>(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   adminBase: string,
   urlPath: string
 ): Promise<T> {
@@ -135,7 +135,7 @@ async function adminGET<T>(
 }
 
 async function adminPOST<T>(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   adminBase: string,
   urlPath: string,
   data: any
@@ -155,7 +155,7 @@ async function adminPOST<T>(
 }
 
 async function adminPUT<T>(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   adminBase: string,
   urlPath: string,
   data: any
@@ -175,7 +175,7 @@ async function adminPUT<T>(
 }
 
 async function getTokenExchangePermissionId(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   realm: string,
   clientId: string
 ): Promise<{ clientInternalId: string; permId: string }> {
@@ -198,7 +198,7 @@ async function getTokenExchangePermissionId(
 }
 
 async function allowTokenExchange(
-  kc: KcAdminClient,
+  kc: KeycloakAdminClient,
   realm: string,
   fromClientId: string,
   toClientId: string,
@@ -289,7 +289,7 @@ async function main() {
   const raw = await fs.readFile(manifestPath, "utf-8");
   const manifest: Manifest = JSON.parse(raw);
 
-  const kc = new KcAdminClient({ baseUrl: adminUrl, realmName: "master" });
+  const kc = new KeycloakAdminClient({ baseUrl: adminUrl, realmName: "master" });
   await kc.auth({
     grantType: "password",
     username,

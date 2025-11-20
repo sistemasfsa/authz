@@ -1,13 +1,13 @@
 // authz-sync.service.ts
 import { Inject, Injectable } from "@nestjs/common";
-import type KcAdminClient from "@keycloak/keycloak-admin-client";
+import type { KeycloakAdminClient } from "@s3pweb/keycloak-admin-client-cjs";
 import { KC_ADMIN, KC_OPTS, KcAdminOptions } from "./authz-kc.module";
 import { Manifest } from "./manifest.types";
 
 @Injectable()
 export class AuthzSyncService {
   constructor(
-    @Inject(KC_ADMIN) private readonly kc: KcAdminClient,
+    @Inject(KC_ADMIN) private readonly kc: KeycloakAdminClient,
     @Inject(KC_OPTS) private readonly opts: KcAdminOptions
   ) {}
 

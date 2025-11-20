@@ -45,9 +45,9 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "jose": "^5.2.0",
-    "@keycloak/keycloak-admin-client": "^26.0.0",
+    "@s3pweb/keycloak-admin-client-cjs": "^26.4.5",
     "axios": "^1.12.2",
+    "jose": "^5.2.0",
     "jwt-decode": "^4.0.0"
   },
   "peerDependencies": {
