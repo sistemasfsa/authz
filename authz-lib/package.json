@@ -1,6 +1,6 @@
 {
   "name": "@sistemas-fsa/authz",
-  "version": "1.4.9",
+  "version": "1.4.11",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

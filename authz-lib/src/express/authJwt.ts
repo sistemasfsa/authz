@@ -1,10 +1,13 @@
-import type { Request, Response, NextFunction } from "express";
-import * as jose from "jose";
-import type { AuthModuleOptions } from "../shared/contracts";
+// src/express/authJwt.ts
 
-// 👇 Tipos del payload que nos interesan
+import type { Request, Response, NextFunction, RequestHandler } from 'express';
+import * as jose from 'jose';
+import type { AuthModuleOptions } from '../shared/contracts';
+
+// Tipos del payload que nos interesan
 type RealmAccess = { roles?: string[] };
 type ResourceAccess = { [clientId: string]: { roles?: string[] } };
+
 type JwtPayload = {
   sub?: string;
   azp?: string;
@@ -15,32 +18,34 @@ type JwtPayload = {
   [k: string]: unknown;
 };
 
-export function authJwt(opts: AuthModuleOptions) {
+export function authJwt(opts: AuthModuleOptions): RequestHandler {
   const jwks = jose.createRemoteJWKSet(
-    new URL(`${opts.issuer}/protocol/openid-connect/certs`)
+    new URL(`${opts.issuer}/protocol/openid-connect/certs`),
   );
-  const claimSucursal = opts.claimNames?.sucursalId ?? "sucursalId";
-  const claimCodigoExt = opts.claimNames?.codigoExt ?? "codigoExt";
+  const claimSucursal = opts.claimNames?.sucursalId ?? 'sucursalId';
+  const claimCodigoExt = opts.claimNames?.codigoExt ?? 'codigoExt';
 
   return async function authJwtMiddleware(
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ) {
     try {
-      const raw = req.header("authorization") || "";
-      const token = raw.startsWith("Bearer ") ? raw.slice(7) : undefined;
-      if (!token) return res.status(401).json({ error: "Missing bearer token" });
+      const raw = req.header('authorization') || '';
+      const token = raw.startsWith('Bearer ') ? raw.slice(7) : undefined;
+      if (!token) {
+        return res.status(401).json({ error: 'Missing bearer token' });
+      }
 
-      // 👇 Tipamos el payload
       const { payload } = await jose.jwtVerify<JwtPayload>(token, jwks, {
         issuer: opts.issuer,
         clockTolerance: opts.clockTolerance ?? 10,
       });
 
+      // Construir auth context
       const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
       if (!aud.includes(opts.audience)) {
-        return res.status(403).json({ error: "Invalid audience for API" });
+        return res.status(403).json({ error: 'Invalid audience for API' });
       }
 
       const realmRoles: string[] = payload.realm_access?.roles ?? [];
@@ -53,24 +58,25 @@ export function authJwt(opts: AuthModuleOptions) {
         : undefined;
 
       req.auth = {
-        sub: String(payload.sub ?? ""),
+        sub: String(payload.sub ?? ''),
         roles: realmRoles,
-        azp: String(payload.azp ?? ""),
+        azp: String(payload.azp ?? ''),
         sucursalId,
         codigoExt,
         clientRoles: Object.fromEntries(
           Object.entries(resourceAccess).map(([cid, v]) => [
             cid,
             v?.roles ?? [],
-          ])
+          ]),
         ),
       };
+
       req.tokenPayload = payload;
-      next();
+      return next();
     } catch (err: any) {
       return res
         .status(401)
-        .json({ error: "Invalid token", detail: err?.message });
+        .json({ error: 'Invalid token', detail: err?.message });
     }
   };
 }

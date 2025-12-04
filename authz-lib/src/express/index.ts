@@ -2,3 +2,4 @@
 
 export * from './authJwt';
 export * from './authorize';
+export * from './factory';
