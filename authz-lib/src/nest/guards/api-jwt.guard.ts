@@ -168,6 +168,10 @@ export class ApiJwtGuard implements CanActivate {
           (v as any)?.roles ?? [],
         ])
       ),
+      name: payload.name ? String(payload.name) : undefined,
+      preferred_username: payload.preferred_username
+        ? String(payload.preferred_username)
+        : undefined,
     };
 
     return true;

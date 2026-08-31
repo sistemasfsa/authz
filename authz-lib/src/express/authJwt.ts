@@ -69,6 +69,10 @@ export function authJwt(opts: AuthModuleOptions): RequestHandler {
             v?.roles ?? [],
           ]),
         ),
+        name: payload.name ? String(payload.name) : undefined,
+        preferred_username: payload.preferred_username
+          ? String(payload.preferred_username)
+          : undefined,
       };
 
       req.tokenPayload = payload;
