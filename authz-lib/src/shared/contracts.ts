@@ -21,4 +21,6 @@ export type AuthContext = {
   sucursalId?: string;
   codigoExt?: string;
   clientRoles?: Record<string, string[]>; // resource_access
+  name?: string; // claim "name": display name del usuario
+  preferred_username?: string; // claim "preferred_username"
 };
